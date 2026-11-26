@@ -15,8 +15,10 @@ if (!empty($_POST['website_url'])) {
     exit;
 }
 
-// 2. Sanitize Inputs
-$formType = htmlspecialchars(strip_tags(trim($_POST['form_type'] ?? 'Website Inquiry')));
+// 2. Sanitize Inputs and accept only the two forms shown on the contact page.
+$formType = ($_POST['form_type'] ?? '') === 'Candidate CV Submission'
+    ? 'Candidate CV Submission'
+    : 'Employer Inquiry';
 $name     = htmlspecialchars(strip_tags(trim($_POST['name'] ?? '')));
 $company  = htmlspecialchars(strip_tags(trim($_POST['company'] ?? '')));
 $email    = filter_var(trim($_POST['email'] ?? ''), FILTER_SANITIZE_EMAIL);
@@ -24,14 +26,22 @@ $phone    = htmlspecialchars(strip_tags(trim($_POST['phone'] ?? '')));
 $service  = htmlspecialchars(strip_tags(trim($_POST['service'] ?? '')));
 $location = htmlspecialchars(strip_tags(trim($_POST['location'] ?? '')));
 $message  = htmlspecialchars(strip_tags(trim($_POST['message'] ?? '')));
+$redirectTab = ($formType === 'Candidate CV Submission') ? 'type=candidate&' : 'type=employer&';
 
-if (empty($name) || !filter_var($email, FILTER_VALIDATE_EMAIL) || empty($phone)) {
-    header('Location: contact.html?status=error');
+$requiredDetailsMissing = empty($name) || !filter_var($email, FILTER_VALIDATE_EMAIL) || empty($phone)
+    || empty($company) || empty($service) || empty($location);
+if ($formType === 'Employer Inquiry' && empty($message)) {
+    $requiredDetailsMissing = true;
+}
+
+if ($requiredDetailsMissing) {
+    header("Location: contact.html?{$redirectTab}status=validation-error");
     exit;
 }
 
 $to      = 'info@accesshrs.com';
-$subject = "[Access International] {$formType} — {$name}";
+$subjectName = trim(preg_replace('/[\r\n]+/', ' ', $name));
+$subject = "[Access International] {$formType} — {$subjectName}";
 $from    = 'noreply@accesshrs.com';
 
 $bodyText  = "New Website Submission — Access International\n";
@@ -47,14 +57,19 @@ $bodyText .= "Details / Notes:\n{$message}\n";
 
 // 3. Handle Optional CV File Attachment (Candidate Tab)
 $hasAttachment = false;
-if (isset($_FILES['cv_file']) && $_FILES['cv_file']['error'] === UPLOAD_ERR_OK) {
+if ($formType === 'Candidate CV Submission') {
+    if (!isset($_FILES['cv_file']) || $_FILES['cv_file']['error'] !== UPLOAD_ERR_OK) {
+        header("Location: contact.html?{$redirectTab}status=upload-error");
+        exit;
+    }
+
     $allowedExts = ['pdf', 'doc', 'docx'];
-    $fileName    = basename($_FILES['cv_file']['name']);
+    $fileName    = preg_replace('/[^A-Za-z0-9._-]/', '_', basename($_FILES['cv_file']['name']));
     $fileExt     = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
     $fileSize    = $_FILES['cv_file']['size'];
 
     if (!in_array($fileExt, $allowedExts, true) || $fileSize > 5 * 1024 * 1024) {
-        header('Location: contact.html?type=candidate&status=error');
+        header("Location: contact.html?{$redirectTab}status=upload-error");
         exit;
     }
 
@@ -67,8 +82,10 @@ if (isset($_FILES['cv_file']) && $_FILES['cv_file']['error'] === UPLOAD_ERR_OK) 
 // 4. Construct MIME Email Headers & Send
 $boundary = md5(uniqid((string)time(), true));
 
+$safeName = trim(preg_replace('/[\r\n]+/', ' ', $name));
+$safeEmail = str_replace(["\r", "\n"], '', $email);
 $headers  = "From: Access International <{$from}>\r\n";
-$headers .= "Reply-To: {$name} <{$email}>\r\n";
+$headers .= "Reply-To: {$safeName} <{$safeEmail}>\r\n";
 $headers .= "MIME-Version: 1.0\r\n";
 
 if ($hasAttachment) {
@@ -90,11 +107,10 @@ if ($hasAttachment) {
     $emailBody = $bodyText;
 }
 
-$redirectTab = ($formType === 'Candidate CV Submission') ? 'type=candidate&' : 'type=employer&';
-
 if (mail($to, $subject, $emailBody, $headers)) {
     header("Location: contact.html?{$redirectTab}status=success");
 } else {
-    header("Location: contact.html?{$redirectTab}status=error");
+    error_log('[Access HR] mail() failed; configure an SMTP relay for this PHP server.');
+    header("Location: contact.html?{$redirectTab}status=delivery-error");
 }
 exit;

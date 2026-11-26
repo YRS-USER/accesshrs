@@ -68,9 +68,10 @@ list-style: none;
 }
 
 /* Exact 10px Left & Right Margins Overall */
+
 .container {
-width: calc(100% - 20px);
-max-width: none;
+width: calc(100% - 60px);
+max-width: 1440px;
 margin-left: auto;
 margin-right: auto;
 padding-left: 0;
@@ -1159,21 +1160,37 @@ display: none;
 }
 
 .section {
-padding: 44px 0;
+padding: 48px 0;
 }
 
 .hero {
-min-height: 68vh;
-padding: 56px 0 !important;
+min-height: 380px !important;
+padding: 56px 0 76px !important;
+background: var(--burgundy-dark) !important;
 }
 
 .page-banner {
-min-height: auto !important;
-padding: 52px 0 !important;
+min-height: 360px !important;
+padding: 56px 0 76px !important;
+background: var(--burgundy-dark) !important;
 }
 
+.hero > img,
+.page-banner > img {
+position: absolute !important;
+inset: 0 !important;
+width: 100% !important;
+height: 100% !important;
+max-width: none !important;
+object-fit: cover !important;
+object-position: center center !important;
+margin: 0 !important;
+}
+
+.hero .container,
 .page-banner .container {
-padding: 0 !important;
+padding-left: 0 !important;
+padding-right: 0 !important;
 }
 
 .pillars-grid,
@@ -2083,7 +2100,7 @@ position: absolute;
 left: 0;
 bottom: -1px;
 width: 100%;
-height: clamp(70px, 11vw, 150px);
+height: clamp(56px, 7vw, 100px);
 z-index: 5;
 pointer-events: none;
 overflow: hidden;
@@ -2101,132 +2118,108 @@ fill: var(--wave-fill);
 
 @media (max-width: 768px) {
 .wave-curtain {
-height: 64px;
+height: 55px;
 }
 }
 
 
- <!-- Isolated 3D Klarna-Inspired Card Animations (Scoped strictly to #services) -->
-  <style>
-    #services .services-grid-3d {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 28px;
-      perspective: 1200px;
-    }
+/* ========================================================================== 
+   Services cards: 3D left-to-right entrance inspired by the supplied deck
+   ========================================================================== */
+#services .services-grid {
+  perspective: 1200px;
+}
 
-    @media (max-width: 1024px) {
-      #services .services-grid-3d {
-        grid-template-columns: repeat(2, 1fr);
-      }
-    }
+#services .service-card-3d {
+  --card-rx: 0deg;
+  --card-ry: 0deg;
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #fff 0%, #fdfbf7 100%);
+  border-color: rgba(201, 162, 75, 0.42);
+  box-shadow: 0 12px 28px rgba(74, 13, 32, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  transform-style: preserve-3d;
+  transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+  will-change: transform;
+}
 
-    @media (max-width: 680px) {
-      #services .services-grid-3d {
-        grid-template-columns: 1fr;
-      }
-    }
+#services .service-card-3d::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  bottom: 0;
+  left: -70%;
+  width: 48%;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(230, 200, 122, 0.34), rgba(255, 255, 255, 0.65), transparent);
+  transform: skewX(-22deg);
+}
 
-    @keyframes klarnaCardLevitate {
-      0%, 100% {
-        transform: translateY(0px) rotateX(1.6deg) rotateY(-1.6deg);
-      }
-      50% {
-        transform: translateY(-8px) rotateX(-1.6deg) rotateY(1.6deg);
-      }
-    }
+#services .service-card-3d:hover,
+#services .service-card-3d:focus-within,
+.js-service-animations #services .service-card-3d.is-visible:hover,
+.js-service-animations #services .service-card-3d.is-visible:focus-within {
+  border-color: var(--gold);
+  box-shadow: 0 24px 44px rgba(74, 13, 32, 0.16);
+  transform: perspective(1000px) rotateX(var(--card-rx)) rotateY(var(--card-ry)) translateY(-7px) scale(1.015);
+  transition-delay: 0ms;
+}
 
-    @keyframes klarnaSheenGlide {
-      0% {
-        transform: translateX(-150%) skewX(-24deg);
-      }
-      42%, 100% {
-        transform: translateX(260%) skewX(-24deg);
-      }
-    }
+#services .service-card-3d:hover::before,
+#services .service-card-3d:focus-within::before {
+  animation: serviceCardSheen 0.8s ease forwards;
+}
 
-    #services .service-card-3d {
-      position: relative;
-      transform-style: preserve-3d;
-      overflow: hidden;
-      border-radius: 14px;
-      background: linear-gradient(145deg, #FFFFFF 0%, #FDFBF7 100%);
-      border: 1px solid rgba(201, 162, 75, 0.42);
-      box-shadow: 0 12px 28px rgba(74, 13, 32, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95);
-      animation: klarnaCardLevitate 5.4s ease-in-out var(--float-delay, 0s) infinite;
-      will-change: transform;
-      transition: border-color 0.25s ease, box-shadow 0.25s ease;
-    }
+#services .service-card-3d .service-icon,
+#services .service-card-3d h3,
+#services .service-card-3d p {
+  position: relative;
+  z-index: 2;
+}
 
-    /* Continuous Diagonal Gold Light Sweep */
-    #services .service-card-3d::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 55%;
-      height: 100%;
-      background: linear-gradient(
-        90deg,
-        transparent,
-        rgba(230, 200, 122, 0.28),
-        rgba(255, 255, 255, 0.65),
-        transparent
-      );
-      animation: klarnaSheenGlide 6s cubic-bezier(0.22, 1, 0.36, 1) var(--float-delay, 0s) infinite;
-      pointer-events: none;
-      z-index: 2;
-    }
+#services .service-card-3d .service-icon {
+  transform: translateZ(24px);
+  box-shadow: 0 8px 18px rgba(139, 30, 63, 0.2);
+}
 
-    /* Interactive 3D Cursor Tilt State */
-    #services .service-card-3d.is-tilting {
-      animation: none;
-      transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-10px) scale(1.025);
-      transition: transform 0.09s ease-out, border-color 0.25s ease, box-shadow 0.25s ease;
-      border-color: var(--gold, #C9A24B);
-      box-shadow: 0 26px 50px rgba(74, 13, 32, 0.2);
-    }
+#services .service-card-3d h3 { transform: translateZ(14px); }
+#services .service-card-3d p { transform: translateZ(6px); }
 
-    /* Cursor-Following Specular Spotlight */
-    #services .service-card-3d::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      border-radius: inherit;
-      background: radial-gradient(
-        circle 250px at var(--mx, 50%) var(--my, 50%),
-        rgba(230, 200, 122, 0.36),
-        rgba(255, 255, 255, 0.14) 45%,
-        transparent 75%
-      );
-      opacity: 0;
-      transition: opacity 0.28s ease;
-      z-index: 3;
-    }
+.js-service-animations #services .service-card-3d {
+  opacity: 0;
+  transform: translate3d(-56px, 18px, -90px) rotateY(-12deg);
+}
 
-    #services .service-card-3d.is-tilting::after {
-      opacity: 1;
-    }
+.js-service-animations #services .service-card-3d.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) rotateY(0);
+  transition: opacity 0.65s ease, transform 0.72s cubic-bezier(0.2, 0.75, 0.25, 1), border-color 0.28s ease, box-shadow 0.28s ease;
+  transition-delay: var(--reveal-delay, 0ms);
+}
 
-    /* 3D Extruded Depth for Inner Icon & Heading */
-    #services .service-card-3d .service-icon {
-      transform: translateZ(26px);
-      box-shadow: 0 10px 20px rgba(139, 30, 63, 0.26);
-    }
+@keyframes serviceCardSheen {
+  to { left: 130%; }
+}
 
-    #services .service-card-3d h3 {
-      transform: translateZ(16px);
-    }
+@media (max-width: 768px) {
+  .js-service-animations #services .service-card-3d {
+    transform: translate3d(-36px, 12px, -40px) rotateY(-8deg);
+  }
+}
 
-    #services .service-card-3d p {
-      transform: translateZ(8px);
-    }
+@media (prefers-reduced-motion: reduce) {
+  .js-service-animations #services .service-card-3d,
+  .js-service-animations #services .service-card-3d.is-visible {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 
-    @media (prefers-reduced-motion: reduce) {
-      #services .service-card-3d,
-      #services .service-card-3d::before {
-        animation: none !important;
-        transform: none !important;
-      }
-    }
+  #services .service-card-3d,
+  #services .service-card-3d::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}

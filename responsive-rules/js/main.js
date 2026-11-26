@@ -21,6 +21,62 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 });
 
+/* Contact form tabs: keep the employer and candidate forms independently
+   usable, including direct links such as contact.html?type=candidate. */
+(function () {
+  const tabList = document.querySelector('.form-tabs[role="tablist"]');
+  if (!tabList) return;
+
+  const tabs = Array.from(tabList.querySelectorAll('[data-tab-target]'));
+  const panels = Array.from(document.querySelectorAll('[data-tab-panel]'));
+  const validTabs = tabs.filter((tab) => panels.some((panel) => panel.dataset.tabPanel === tab.dataset.tabTarget));
+  if (!validTabs.length) return;
+
+  function activateTab(name, updateAddress) {
+    const activeTab = validTabs.find((tab) => tab.dataset.tabTarget === name) || validTabs[0];
+
+    validTabs.forEach((tab) => {
+      const selected = tab === activeTab;
+      tab.classList.toggle('active', selected);
+      tab.setAttribute('aria-selected', String(selected));
+      tab.tabIndex = selected ? 0 : -1;
+    });
+
+    panels.forEach((panel) => {
+      const selected = panel.dataset.tabPanel === activeTab.dataset.tabTarget;
+      panel.hidden = !selected;
+      panel.querySelectorAll('input, select, textarea, button').forEach((control) => {
+        control.disabled = !selected;
+      });
+    });
+
+    if (updateAddress && window.history && window.history.replaceState) {
+      const url = new URL(window.location.href);
+      url.searchParams.set('type', activeTab.dataset.tabTarget);
+      window.history.replaceState({}, '', url);
+    }
+  }
+
+  validTabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => activateTab(tab.dataset.tabTarget, true));
+    tab.addEventListener('keydown', (event) => {
+      let nextIndex = index;
+      if (event.key === 'ArrowRight') nextIndex = (index + 1) % validTabs.length;
+      else if (event.key === 'ArrowLeft') nextIndex = (index - 1 + validTabs.length) % validTabs.length;
+      else if (event.key === 'Home') nextIndex = 0;
+      else if (event.key === 'End') nextIndex = validTabs.length - 1;
+      else return;
+
+      event.preventDefault();
+      validTabs[nextIndex].focus();
+      activateTab(validTabs[nextIndex].dataset.tabTarget, true);
+    });
+  });
+
+  const requestedTab = new URLSearchParams(window.location.search).get('type');
+  activateTab(requestedTab, false);
+})();
+
 /* ==========================================================================
    Stacking showcase (Specialized Divisions on index, Industries on clients)
    Cards reveal on scroll, shrink as the next one covers them, and the
@@ -165,10 +221,12 @@ document.addEventListener('DOMContentLoaded', () => {
   })).filter((i) => i.path);
 
   function draw(item, bend) {
-    const leftY = 120 - bend * 30;
-    const rightY = 120 + bend * 40;
-    const ctrl1Y = 200 + bend * 140;
-    const ctrl2Y = 40 - bend * 180;
+    // Keep a visible wave at rest, with a restrained bend while scrolling so
+    // the colored curtain stays below hero copy and call-to-action buttons.
+    const leftY = 125 - bend * 12;
+    const rightY = 115 + bend * 14;
+    const ctrl1Y = 178 + bend * 50;
+    const ctrl2Y = 48 - bend * 50;
     // Region BELOW the curve is filled with the next section's colour
     item.path.setAttribute(
       'd',
@@ -200,6 +258,55 @@ document.addEventListener('DOMContentLoaded', () => {
   window.addEventListener('resize', onScroll);
   items.forEach((item) => draw(item, 0));
   update();
+})();
+
+/* =====================================================================
+   Services page 3D cards: reveal each card from left to right as it enters
+   view, then add a subtle pointer tilt on devices with a fine cursor.
+   ===================================================================== */
+(function () {
+  const section = document.querySelector('#services');
+  if (!section) return;
+
+  const cards = Array.from(section.querySelectorAll('.service-card-3d'));
+  if (!cards.length) return;
+
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  cards.forEach((card, index) => {
+    card.style.setProperty('--reveal-delay', (index % 3) * 100 + 'ms');
+  });
+
+  if (reduced.matches || !('IntersectionObserver' in window)) {
+    cards.forEach((card) => card.classList.add('is-visible'));
+  } else {
+    document.documentElement.classList.add('js-service-animations');
+    const observer = new IntersectionObserver((entries, currentObserver) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('is-visible');
+        currentObserver.unobserve(entry.target);
+      });
+    }, { threshold: 0.16, rootMargin: '0px 0px -24px 0px' });
+
+    cards.forEach((card) => observer.observe(card));
+  }
+
+  if (reduced.matches || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+
+  cards.forEach((card) => {
+    card.addEventListener('pointermove', (event) => {
+      const bounds = card.getBoundingClientRect();
+      const x = (event.clientX - bounds.left) / bounds.width;
+      const y = (event.clientY - bounds.top) / bounds.height;
+      card.style.setProperty('--card-rx', ((0.5 - y) * 5).toFixed(2) + 'deg');
+      card.style.setProperty('--card-ry', ((x - 0.5) * 7).toFixed(2) + 'deg');
+    });
+
+    card.addEventListener('pointerleave', () => {
+      card.style.setProperty('--card-rx', '0deg');
+      card.style.setProperty('--card-ry', '0deg');
+    });
+  });
 })();
 
 
