@@ -21,6 +21,30 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 });
 
+/* About page feature photos zoom out as each image enters the viewport. */
+(function () {
+  const images = document.querySelectorAll('.about-feature-image');
+  if (!images.length) return;
+
+  const reveal = (image) => image.classList.add('is-zoomed');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  if (reduced.matches || !('IntersectionObserver' in window)) {
+    images.forEach(reveal);
+    return;
+  }
+
+  const observer = new IntersectionObserver((entries, currentObserver) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      reveal(entry.target);
+      currentObserver.unobserve(entry.target);
+    });
+  }, { threshold: 0.18, rootMargin: '0px 0px -40px 0px' });
+
+  images.forEach((image) => observer.observe(image));
+})();
+
 /* Contact form tabs: keep the employer and candidate forms independently
    usable, including direct links such as contact.html?type=candidate. */
 (function () {
@@ -178,7 +202,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (!root.classList.contains('intro-active')) return;
 
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const DURATION = reduced ? 1200 : 3300;
+  const DURATION = reduced ? 1200 : 1500;
   let finished = false;
 
   function replayHeaderLogo() {
@@ -310,4 +334,37 @@ document.addEventListener('DOMContentLoaded', () => {
 })();
 
 
- 
+/* ==========================================================================
+   About page: "How We Supply Talent" cards slide in from the right, one
+   after another. Cards that enter view together (a row) are staggered; a
+   single card on mobile simply slides in when you reach it.
+   ========================================================================== */
+(function () {
+  const cards = Array.from(document.querySelectorAll('.talent-model-card'));
+  if (!cards.length) return;
+
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  if (reduced.matches || !('IntersectionObserver' in window)) return;
+
+  const STAGGER = 180;   // ms between cards in the same row
+  const ENTER = 800;     // ms, matches the CSS transform duration
+
+  document.documentElement.classList.add('js-talent-anim');
+
+  const observer = new IntersectionObserver((entries) => {
+    entries
+      .filter((entry) => entry.isIntersecting)
+      .sort((a, b) => cards.indexOf(a.target) - cards.indexOf(b.target))
+      .forEach((entry, order) => {
+        const card = entry.target;
+        const delay = order * STAGGER;
+        observer.unobserve(card);
+        card.style.setProperty('--enter-delay', delay + 'ms');
+        card.classList.add('is-in');
+        setTimeout(() => card.classList.add('is-settled'), delay + ENTER + 100);
+      });
+  }, { threshold: 0.2, rootMargin: '0px 0px -40px 0px' });
+
+  cards.forEach((card) => observer.observe(card));
+})();
+

@@ -1,116 +1,55 @@
 <?php
-// ==========================================================================
-// ACCESS INTERNATIONAL (accesshrs.com) — SECURE FORM & CV ATTACHMENT HANDLER
-// Compatible with Hostinger PHP 8.x mail()
-// ==========================================================================
+// Adjust this path to wherever your PHPMailer files are located
+ini_set('display_errors', 1);
+error_reporting(E_ALL);
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header('Location: contact.html');
-    exit;
+use PHPMailer\PHPMailer\PHPMailer;
+use PHPMailer\PHPMailer\Exception;
+
+// Update these paths to match your directory structure
+require_once __DIR__ . '/vendor/phpmailer/phpmailer/src/Exception.php';
+require_once __DIR__ . '/vendor/phpmailer/phpmailer/src/PHPMailer.php';
+require_once __DIR__ . '/vendor/phpmailer/phpmailer/src/SMTP.php';
+// ... rest of your code ...
+
+$name = $_POST['name'];
+$email = $_POST['email'];
+$phone = $_POST['phone'];
+$message = $_POST['message'];
+
+$mail = new PHPMailer(true);
+
+try {
+    // Server settings - USE THE SAME SETTINGS FROM YOUR WORKING FORM
+    $mail->isSMTP();
+    $mail->Host       = 'smtp.hostinger.com'; 
+    $mail->SMTPAuth   = true;
+    $mail->Username   = 'admin@yrsinfotech.com';
+    $mail->Password   = 'Yrsinfotec5@123';
+    $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
+    $mail->Port       = 587;
+
+    // Recipients
+    $mail->setFrom('admin@yrsinfotech.com', 'Website Enquiry');
+    //$mail->addAddress('15murugesh@yrsinfotech.com');
+    //$mail->addAddress('15murugesh@gmail.com');
+    $mail->addAddress('kkumaraan45@gmail.com');
+    
+    $mail->addReplyTo($email, $name); // This allows you to reply directly to the customer
+
+    // Content
+    $mail->isHTML(false); // Set to true if you want to use HTML body
+    $mail->Subject = 'New Website Enquiry';
+    $mail->Body    = "Name: $name\nEmail: $email\nPhone: $phone\nMessage: $message\nCompany: $company\nLocation: $location\nService Required: $servicerequired";
+
+    $mail->Subject = 'New Candidate';
+    $mail->Body    = "Name: $name\nEmail: $email\nPhone: $phone\nMessage: $message\nIndustry Sector: $industrysector\nLocation: $location\nSpeciality: $speciality\nCV: $cv";
+
+    $mail->send();
+   
+    echo "Message Sent Successfully";
+} catch (Exception $e) {
+    echo "Message Failed. Mailer Error: {$mail->ErrorInfo}";
 }
-
-// 1. Honeypot Anti-Spam Check
-if (!empty($_POST['website_url'])) {
-    header('Location: contact.html?status=success');
-    exit;
-}
-
-// 2. Sanitize Inputs and accept only the two forms shown on the contact page.
-$formType = ($_POST['form_type'] ?? '') === 'Candidate CV Submission'
-    ? 'Candidate CV Submission'
-    : 'Employer Inquiry';
-$name     = htmlspecialchars(strip_tags(trim($_POST['name'] ?? '')));
-$company  = htmlspecialchars(strip_tags(trim($_POST['company'] ?? '')));
-$email    = filter_var(trim($_POST['email'] ?? ''), FILTER_SANITIZE_EMAIL);
-$phone    = htmlspecialchars(strip_tags(trim($_POST['phone'] ?? '')));
-$service  = htmlspecialchars(strip_tags(trim($_POST['service'] ?? '')));
-$location = htmlspecialchars(strip_tags(trim($_POST['location'] ?? '')));
-$message  = htmlspecialchars(strip_tags(trim($_POST['message'] ?? '')));
-$redirectTab = ($formType === 'Candidate CV Submission') ? 'type=candidate&' : 'type=employer&';
-
-$requiredDetailsMissing = empty($name) || !filter_var($email, FILTER_VALIDATE_EMAIL) || empty($phone)
-    || empty($company) || empty($service) || empty($location);
-if ($formType === 'Employer Inquiry' && empty($message)) {
-    $requiredDetailsMissing = true;
-}
-
-if ($requiredDetailsMissing) {
-    header("Location: contact.html?{$redirectTab}status=validation-error");
-    exit;
-}
-
-$to      = 'info@accesshrs.com';
-$subjectName = trim(preg_replace('/[\r\n]+/', ' ', $name));
-$subject = "[Access International] {$formType} — {$subjectName}";
-$from    = 'noreply@accesshrs.com';
-
-$bodyText  = "New Website Submission — Access International\n";
-$bodyText .= "==================================================\n";
-$bodyText .= "Inquiry Type : {$formType}\n";
-$bodyText .= "Name         : {$name}\n";
-$bodyText .= "Org / Role   : {$company}\n";
-$bodyText .= "Email        : {$email}\n";
-$bodyText .= "Phone        : {$phone}\n";
-$bodyText .= "Sector/Svc   : {$service}\n";
-$bodyText .= "Location     : {$location}\n\n";
-$bodyText .= "Details / Notes:\n{$message}\n";
-
-// 3. Handle Optional CV File Attachment (Candidate Tab)
-$hasAttachment = false;
-if ($formType === 'Candidate CV Submission') {
-    if (!isset($_FILES['cv_file']) || $_FILES['cv_file']['error'] !== UPLOAD_ERR_OK) {
-        header("Location: contact.html?{$redirectTab}status=upload-error");
-        exit;
-    }
-
-    $allowedExts = ['pdf', 'doc', 'docx'];
-    $fileName    = preg_replace('/[^A-Za-z0-9._-]/', '_', basename($_FILES['cv_file']['name']));
-    $fileExt     = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
-    $fileSize    = $_FILES['cv_file']['size'];
-
-    if (!in_array($fileExt, $allowedExts, true) || $fileSize > 5 * 1024 * 1024) {
-        header("Location: contact.html?{$redirectTab}status=upload-error");
-        exit;
-    }
-
-    $fileTmpPath = $_FILES['cv_file']['tmp_name'];
-    $fileContent = chunk_split(base64_encode(file_get_contents($fileTmpPath)));
-    $mimeType    = mime_content_type($fileTmpPath) ?: 'application/octet-stream';
-    $hasAttachment = true;
-}
-
-// 4. Construct MIME Email Headers & Send
-$boundary = md5(uniqid((string)time(), true));
-
-$safeName = trim(preg_replace('/[\r\n]+/', ' ', $name));
-$safeEmail = str_replace(["\r", "\n"], '', $email);
-$headers  = "From: Access International <{$from}>\r\n";
-$headers .= "Reply-To: {$safeName} <{$safeEmail}>\r\n";
-$headers .= "MIME-Version: 1.0\r\n";
-
-if ($hasAttachment) {
-    $headers .= "Content-Type: multipart/mixed; boundary=\"{$boundary}\"\r\n";
-
-    $emailBody  = "--{$boundary}\r\n";
-    $emailBody .= "Content-Type: text/plain; charset=UTF-8\r\n";
-    $emailBody .= "Content-Transfer-Encoding: 7bit\r\n\r\n";
-    $emailBody .= $bodyText . "\r\n\r\n";
-
-    $emailBody .= "--{$boundary}\r\n";
-    $emailBody .= "Content-Type: {$mimeType}; name=\"{$fileName}\"\r\n";
-    $emailBody .= "Content-Disposition: attachment; filename=\"{$fileName}\"\r\n";
-    $emailBody .= "Content-Transfer-Encoding: base64\r\n\r\n";
-    $emailBody .= $fileContent . "\r\n";
-    $emailBody .= "--{$boundary}--";
-} else {
-    $headers  .= "Content-Type: text/plain; charset=UTF-8\r\n";
-    $emailBody = $bodyText;
-}
-
-if (mail($to, $subject, $emailBody, $headers)) {
-    header("Location: contact.html?{$redirectTab}status=success");
-} else {
-    error_log('[Access HR] mail() failed; configure an SMTP relay for this PHP server.');
-    header("Location: contact.html?{$redirectTab}status=delivery-error");
-}
-exit;
+ header('Location:/accesshrs-redesign/index.html');
+?>

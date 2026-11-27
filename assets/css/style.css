@@ -8,8 +8,8 @@ Layout: 10px Left/Right Margins, Full Mobile Nav, Responsive Tablet/Mobile
 --burgundy: #8B1E3F;
 --burgundy-light: #A6294F;
 --burgundy-dark: #4A0D20;
---gold: #C9A24B;
---gold-hover: #AD8632;
+--gold: #cb9f3c;
+--gold-hover: #cb9f3c;
 --gold-light: #E6C87A;
 --gold-soft: rgba(201, 162, 75, 0.14);
 --cream-tint: #FDFBF7;
@@ -79,7 +79,7 @@ padding-right: 0;
 }
 
 .section {
-padding: 76px 0;
+padding: 60px 0;
 }
 
 .bg-light {
@@ -139,7 +139,7 @@ gap: 8px;
 padding: 13px 26px;
 border-radius: var(--radius);
 font-weight: 600;
-font-size: 0.95rem;
+font-size: 1 rem;
 cursor: pointer;
 border: 2px solid transparent;
 transition: var(--transition);
@@ -653,7 +653,7 @@ DUAL CTA BANNER
 .cta-banner {
 background: linear-gradient(135deg, var(--burgundy) 0%, var(--burgundy-light) 100%);
 border-radius: 12px;
-padding: 48px 36px;
+padding: 68px 36px;
 color: var(--white);
 display: flex;
 align-items: center;
@@ -731,6 +731,103 @@ border: 1px solid var(--border);
 width: 100%;
 height: 100%;
 object-fit: cover;
+}
+
+/* About page imagery eases back to its natural framing as the page opens. */
+.about-feature-image {
+aspect-ratio: 4 / 3;
+}
+
+.about-feature-image img {
+transform: scale(1.16);
+transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.25, 1);
+}
+
+.about-feature-image.is-zoomed img {
+transform: scale(1);
+}
+
+.talent-model-grid {
+display: grid;
+grid-template-columns: repeat(3, minmax(0, 1fr));
+gap: 24px;
+}
+
+.talent-model-card {
+min-width: 0;
+overflow: hidden;
+display: flex;
+flex-direction: column;
+align-items: center;
+padding: 28px 24px 32px;
+border: 0;
+border-radius: 30px;
+text-align: center;
+transition: transform 0.28s ease, box-shadow 0.28s ease;
+}
+
+.talent-model-card:nth-child(1) { background: #f9f6d5; }
+.talent-model-card:nth-child(2) { background: #FFF0F1; }
+.talent-model-card:nth-child(3) { background: #FFEDD5; }
+
+.talent-model-card:nth-child(1) h3 { color: #6a6412; }
+.talent-model-card:nth-child(2) h3 { color: #9D3440; }
+.talent-model-card:nth-child(3) h3 { color: #8A5813; }
+
+.talent-model-card p {
+color: #4E4648;
+}
+
+.talent-model-card:hover {
+transform: translateY(-3px);
+box-shadow: 0 14px 30px rgba(74, 13, 32, 0.1);
+}
+
+.talent-model-image {
+width: min(100%, 210px);
+height: 190px;
+display: flex;
+align-items: center;
+justify-content: center;
+margin-bottom: 22px;
+}
+
+.talent-model-image img {
+width: 100%;
+height: 100%;
+object-fit: cover;
+border-radius: 14px;
+}
+
+.talent-model-body {
+display: flex;
+flex: 1;
+flex-direction: column;
+align-items: center;
+}
+
+.talent-model-body h3 {
+max-width: 20ch;
+margin-bottom: 10px;
+font-size: 1.28rem;
+}
+
+.talent-model-body p {
+max-width: 36ch;
+font-size: 0.93rem;
+}
+
+@media (max-width: 860px) {
+.talent-model-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 640px) {
+.talent-model-grid { grid-template-columns: 1fr; }
+.talent-model-image { height: 200px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+.about-feature-image img { transform: none; transition: none; }
 }
 
 .check-list {
@@ -981,7 +1078,7 @@ box-shadow: 0 0 0 3px var(--gold-soft);
 SLEEK COMPACT FOOTER & MOBILE STICKY BAR
 ========================================================================== */
 .site-footer {
-background-color: var(--burgundy-dark);
+background-color: #931a40;
 color: #CBD5E1;
 padding: 44px 0 20px;
 font-size: 0.88rem;
@@ -1685,7 +1782,7 @@ transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
 transform: scale(1);
 }
 
-/* Icon panel used instead of a photo (Industries on clients.html) */
+/* Icon panel used instead of a photo (Industries on sectors.html) */
 .pillar-dm-media.icon-media {
 display: flex;
 align-items: center;
@@ -2221,5 +2318,135 @@ height: 55px;
   #services .service-card-3d::before {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+
+/* ==========================================================================
+   ABOUT: "How We Supply Talent" cards enter one by one, right to left.
+   .js-talent-anim is added by main.js only when motion is allowed, so the
+   cards stay visible if JavaScript fails or the visitor prefers less motion.
+   ========================================================================== */
+.talent-models-section {
+overflow-x: hidden;
+overflow-x: clip;
+}
+
+.js-talent-anim .talent-model-card {
+opacity: 0;
+transform: translate3d(min(22vw, 140px), 0, 0);
+transition:
+opacity 0.6s ease var(--enter-delay, 0ms),
+transform 0.8s cubic-bezier(0.22, 0.9, 0.28, 1) var(--enter-delay, 0ms),
+box-shadow 0.28s ease;
+will-change: transform, opacity;
+}
+
+.js-talent-anim .talent-model-card.is-in {
+opacity: 1;
+transform: none;
+}
+
+/* After the entrance, return to the normal quick hover behaviour */
+.js-talent-anim .talent-model-card.is-settled {
+transition: transform 0.28s ease, box-shadow 0.28s ease;
+will-change: auto;
+}
+
+.js-talent-anim .talent-model-card.is-settled:hover {
+transform: translateY(-3px);
+}
+
+@media (max-width: 640px) {
+.js-talent-anim .talent-model-card { transform: translate3d(48px, 0, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+.js-talent-anim .talent-model-card {
+opacity: 1;
+transform: none;
+transition: none;
+}
+}
+
+/* Keep the Services hero description concise on phones and small tablets. */
+.services-hero-copy-mobile {
+  display: none !important;
+}
+
+@media (max-width: 768px) {
+  .services-hero-copy-desktop {
+    display: none !important;
+  }
+
+  .page-banner .services-hero-copy-mobile {
+    display: block !important;
+    max-width: 560px;
+    margin-top: 10px;
+    margin-bottom: 0;
+    font-size: 0.94rem;
+    line-height: 1.5;
+  }
+}
+
+/* On Home, keep the photograph as its own block above the hero copy on
+   small screens; desktop keeps the original text-over-image composition. */
+@media (max-width: 768px) {
+  .home-hero {
+    --home-hero-image-height: clamp(210px, 63vw, 270px);
+    display: block !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    background: var(--burgundy-dark) !important;
+  }
+
+  .home-hero > img {
+    top: 0 !important;
+    right: 0 !important;
+    bottom: auto !important;
+    left: 0 !important;
+    width: 100% !important;
+    height: var(--home-hero-image-height) !important;
+    object-fit: cover !important;
+    object-position: center 42% !important;
+  }
+
+  .home-hero > .hero-overlay {
+    top: 0 !important;
+    right: 0 !important;
+    bottom: auto !important;
+    left: 0 !important;
+    width: 100% !important;
+    height: var(--home-hero-image-height) !important;
+  }
+
+  .home-hero .container {
+    padding: calc(var(--home-hero-image-height) + 22px) 16px 48px !important;
+  }
+
+  .home-hero .hero-content {
+    max-width: none;
+  }
+
+  .home-hero .hero-pill {
+    margin-bottom: 14px;
+  }
+
+  .home-hero h1 {
+    margin-bottom: 12px;
+  }
+
+  .home-hero p {
+    margin-bottom: 20px;
+  }
+
+  .home-hero .hero-actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .home-hero .hero-actions .btn {
+    width: 100%;
   }
 }
