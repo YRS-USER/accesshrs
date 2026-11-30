@@ -1,9 +1,5 @@
 User-agent: *
-
 Allow: /
-
 Disallow: /send-mail.php
 
-
-
-Sitemap: https://accesshrs.com/sitemap.xml
+Sitemap: https://accesshr.yrsinfotech.com/sitemap.xml
