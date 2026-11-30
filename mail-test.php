@@ -18,7 +18,7 @@ $mail->Debugoutput='html';
     $mail->Host       = 'smtp.gmail.com';
     $mail->SMTPAuth   = true;
     $mail->Username   = 'admin@yrsinfotech.com';
-    $mail->Password   = 'Techinfoyrs@321';
+    $mail->Password   = 'linofcoavkfvytuo';
 
     $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
     $mail->Port       = 587;
