@@ -1,0 +1,9 @@
+User-agent: *
+
+Allow: /
+
+Disallow: /send-mail.php
+
+
+
+Sitemap: https://accesshrs.com/sitemap.xml

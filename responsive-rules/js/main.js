@@ -202,7 +202,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (!root.classList.contains('intro-active')) return;
 
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const DURATION = reduced ? 1200 : 3300;
+  const DURATION = reduced ? 1200 : 1500;
   let finished = false;
 
   function replayHeaderLogo() {
