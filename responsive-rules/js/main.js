@@ -4,13 +4,29 @@ document.addEventListener('DOMContentLoaded', () => {
   const navLinks = document.getElementById('navLinks');
 
   if (toggleBtn && navLinks) {
-    toggleBtn.addEventListener('click', () => {
-      navLinks.classList.toggle('open');
+    const setMenu = (open) => {
+      navLinks.classList.toggle('open', open);
       const icon = toggleBtn.querySelector('i');
       if (icon) {
-        icon.classList.toggle('fa-bars');
-        icon.classList.toggle('fa-times');
+        icon.classList.toggle('fa-bars', !open);
+        icon.classList.toggle('fa-times', open);
       }
+    };
+
+    toggleBtn.addEventListener('click', () => {
+      setMenu(!navLinks.classList.contains('open'));
+    });
+
+    // Close on a tap outside the menu. pointerdown, because iOS Safari does
+    // not send click events to the document for taps on plain content.
+    document.addEventListener('pointerdown', (event) => {
+      if (!navLinks.classList.contains('open')) return;
+      if (navLinks.contains(event.target) || toggleBtn.contains(event.target)) return;
+      setMenu(false);
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') setMenu(false);
     });
   }
 

@@ -69,7 +69,7 @@ try {
     // Keep the From address on the authenticated sending domain; only the
     // display name is branded as Access International.
     $mail->setFrom('admin@yrsinfotech.com', 'Access International');
-    $mail->addAddress('kkumaraan45@gmail.com');
+    $mail->addAddress('info@accesshrs.com');
     $mail->addReplyTo($email, $name);
 
     // Include the fields shared by both inquiry forms, then attach the CV

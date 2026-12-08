@@ -1,5 +1,0 @@
-User-agent: *
-Allow: /
-Disallow: /send-mail.php
-
-Sitemap: https://accesshr.yrsinfotech.com/sitemap.xml
