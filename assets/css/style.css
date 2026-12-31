@@ -850,6 +850,7 @@ gap: 14px;
 margin-top: 28px;
 }
 
+/* HIDDEN: country tags
 .country-tag {
 background: var(--white);
 border: 1px solid var(--border);
@@ -868,6 +869,7 @@ box-shadow: var(--shadow-sm);
 .country-tag i {
 color: var(--gold);
 }
+END of hidden country tags */
 
 .sector-detail-grid {
 display: grid;
@@ -2243,6 +2245,7 @@ html.intro-active .intro-screen.is-leaving { transform: none; opacity: 0; }
 /* ==========================================================================
 COUNTRY MARQUEE (About: Global Business & Talent Corridors) - single line RTL
 ========================================================================== */
+/* HIDDEN: country strip animation
 .country-marquee {
 margin-top: 28px;
 display: block;
@@ -2289,6 +2292,36 @@ gap: 12px;
 .marquee-track [aria-hidden="true"] {
 display: none;
 }
+}
+END of hidden country strip */
+
+/* Animated business-centre map (About) */
+.corridor-map {
+margin-top: 28px;
+min-height: 280px;
+overflow: hidden;
+background: var(--white);
+border: 1px solid var(--border);
+border-radius: 14px;
+box-shadow: var(--shadow-sm);
+}
+.corridor-map svg { display: block; width: 100%; height: auto; }
+.map-land { fill: #E3EBF2; stroke: var(--white); stroke-width: 0.8; }
+.map-land.is-cis { fill: #C9DCEB; }
+.map-land.is-served { fill: #A9D9D8; }
+.map-arc { fill: none; stroke: var(--burgundy-light); stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.is-playing .map-arc { animation: mapDraw 1.2s ease-out forwards; }
+.map-pin { fill: var(--gold); stroke: var(--white); stroke-width: 2; }
+.map-pulse { fill: none; stroke: var(--gold); stroke-width: 2; transform-box: fill-box; transform-origin: center; }
+.is-playing .map-pulse { animation: mapPulse 2.4s ease-out infinite; }
+.map-label { font: 600 13px 'Inter', sans-serif; fill: var(--burgundy-dark); paint-order: stroke; stroke: var(--white); stroke-width: 3.5px; stroke-linejoin: round; }
+@media (max-width: 640px) { .map-label { font-size: 11px; } }
+@keyframes mapDraw { to { stroke-dashoffset: 0; } }
+@keyframes mapPulse { from { transform: scale(1); opacity: 0.9; } to { transform: scale(3.2); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+.map-arc { stroke-dashoffset: 0; }
+.is-playing .map-arc, .is-playing .map-pulse { animation: none; }
+.map-pulse { display: none; }
 }
 
 /* ==========================================================================
@@ -2607,4 +2640,36 @@ transition: none;
 /* Sector links land where the stacked card sticks */
 #industries .pillar-card-dm {
   scroll-margin-top: calc(var(--stack-top) + (var(--card-index, 0) * var(--stack-step)));
+}
+
+/* Home hero slideshow */
+.hero-slides { position: absolute; inset: 0; z-index: 1; }
+.hero-slides img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; opacity: 0; transition: opacity 1s ease; }
+.hero-slides img.is-active { opacity: 1; }
+.hero-dots { display: flex; gap: 6px; margin-top: 22px; }
+.hero-dots button { width: 28px; height: 24px; padding: 0; border: 0; background: none; cursor: pointer; }
+.hero-dots button::before { content: ''; display: block; height: 4px; border-radius: 4px; background: rgba(255, 255, 255, 0.45); }
+.hero-dots button[aria-current="true"]::before { background: var(--gold); }
+.hero-dots button:focus-visible { outline: 2px solid var(--white); outline-offset: 2px; }
+@media (max-width: 768px) { .hero-slides img { object-position: 65% center; } }
+@media (prefers-reduced-motion: reduce) { .hero-slides img { transition: none; } }
+
+/* Hero slideshow bars, centred at the bottom above the wave */
+.hero > .hero-dots { position: absolute; left: 50%; bottom: 62px; transform: translateX(-50%); z-index: 12; margin: 0; }
+@media (max-width: 768px) { .hero > .hero-dots { bottom: 40px; } }
+
+/* Seven divisions: tighter stacking so every card and step stays on screen */
+#divisions { --stack-step: 10px; }
+#divisions .pillars-stepper { gap: 2px; }
+#divisions .stepper-item { padding: 5px 0; }
+#divisions .pillars-sticky-intro p { margin-bottom: 18px; }
+
+/* Sectors hero: a wide banner, framed on the people, with the heading sitting in the upper half */
+.sectors-hero { position: relative; overflow: hidden; display: flex; align-items: center; min-height: 360px; aspect-ratio: 1843 / 649; padding: 40px 32px calc(40px + 10vw); }
+.sectors-hero-photo { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 89%; z-index: 1; }
+@media (max-width: 768px) {
+  /* !important is needed to beat the shared phone rules for .page-banner */
+  .page-banner.sectors-hero { display: block; aspect-ratio: auto; min-height: 0 !important; padding: 0 0 56px !important; }
+  .page-banner.sectors-hero > img.sectors-hero-photo { position: static !important; display: block; height: auto !important; aspect-ratio: 1024 / 558; object-position: center bottom !important; margin: 0 0 24px !important; }
+  .sectors-hero-shade { display: none; }
 }

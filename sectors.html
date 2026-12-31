@@ -30,7 +30,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@700;800&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <link rel="stylesheet" href="assets/css/style.css?v=20261229b" />
+  <link rel="stylesheet" href="assets/css/style.css?v=20261231j" />
 </head>
 <body>
 
@@ -74,19 +74,19 @@
   </header>
 
   <!-- Subpage Banner (Full Hero Image Framing) -->
-  <section class="page-banner wave-hero" style="position: relative; overflow: hidden; min-height: 540px; display: flex; align-items: center; padding: 110px 32px;">
+  <section class="page-banner wave-hero sectors-hero">
     <img
       src="smooth-scroll/images/clients.webp"
       alt="Team working at desks in an office with a world map on the wall"
       onerror="this.onerror=null;this.src='smooth-scroll/images/hero-banner.webp';"
-      style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 20%; z-index: 1;" width="1024" height="572" fetchpriority="high" />
-    <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(95deg, rgba(6, 26, 56, 0.88) 0%, rgba(11, 44, 93, 0.62) 52%, rgba(10, 25, 47, 0.25) 100%); z-index: 2; pointer-events: none;"></div>
+      class="sectors-hero-photo" width="1024" height="572" fetchpriority="high" />
+    <div class="sectors-hero-shade" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(95deg, rgba(6, 26, 56, 0.88) 0%, rgba(11, 44, 93, 0.62) 52%, rgba(10, 25, 47, 0.25) 100%); z-index: 2; pointer-events: none;"></div>
     <div class="container" style="position: relative; z-index: 10; padding: 0 16px;">
       <div class="breadcrumb">
         <a href="./">Home</a> <i class="fa-solid fa-chevron-right" style="font-size: 0.7rem;"></i> <span>Sectors</span>
       </div>
       <h1>Industry Recruitment Services</h1>
-      <p>Trusted by healthcare networks, financial institutions, engineering enterprises, and global employers across India, the GCC, and the UK.</p>
+      <p>Trusted by healthcare networks, financial institutions, engineering enterprises, and global and domestic employers across India, the GCC, and the UK.</p>
     </div>
     <!-- Wave curtain -->
     <div class="wave-curtain" aria-hidden="true">
@@ -166,13 +166,15 @@
 
           <article class="pillar-card-dm" id="information-technology">
             <div class="pillar-dm-top">
-              <span class="pillar-dm-tag">IT Staffing &amp; Software Division</span>
+              <!-- HIDDEN (software development): <span class="pillar-dm-tag">IT Staffing &amp; Software Division</span> -->
+              <span class="pillar-dm-tag">IT Staffing Division</span>
               <a href="contact.html?type=employer" class="pillar-dm-corner-icon" aria-label="Hire in Information Technology"><i class="fa-solid fa-arrow-up-right-from-square"></i></a>
             </div>
             <div class="pillar-dm-grid">
               <div class="pillar-dm-content">
                 <h3>Information Technology</h3>
-                <p>Delivering full-stack developers, cloud architects, ERP consultants, and dedicated software development teams for enterprise transformation.</p>
+                <!-- HIDDEN (software development): <p>Delivering full-stack developers, cloud architects, ERP consultants, and dedicated software development teams for enterprise transformation.</p> -->
+                <p>Delivering full-stack developers, cloud architects, and ERP consultants for enterprise transformation.</p>
                 <div class="sector-roles"><span class="role-chip">Software Engineers</span><span class="role-chip">Cloud &amp; DevOps</span><span class="role-chip">Data &amp; Cybersecurity</span><span class="role-chip">IT Project Leads</span></div>
                 <a href="contact.html?type=employer" class="dm-pill-link"><span>Hire in this sector</span><span class="dm-circle-arrow"><i class="fa-solid fa-arrow-right"></i></span></a>
               </div>
@@ -278,7 +280,7 @@
             <a class="footer-logo" href="./" aria-label="Access HR Solutions - Home"><img class="brand-svg" src="smooth-scroll/images/logo.webp" alt="Access HR Solutions Logo" width="1100" height="308" /></a>
             <strong style="color:#fff; font-size:1.05rem;">ACCESS INTERNATIONAL</strong>
           </div>
-          <p>As a premium and future-focused boutique recruitment &amp; HR consulting company, we offer endless and matchless permanent, temporary, and contract talent solutions globally.</p>
+          <p>As a premium and future-focused boutique recruitment &amp; HR consulting company, we offer endless and matchless permanent, temporary, and contract talent solutions globally and domestically.</p>
         </div>
 
         <div class="footer-col">
@@ -316,7 +318,7 @@
 
       <div class="footer-bottom">
         <span>&copy; <span id="currentYear"></span> Access International HR Solutions. All Rights Reserved.</span>
-        <span>Chennai · UAE · Global Recruitment</span>
+        <span>Chennai · UAE · Global &amp; Domestic Recruitment</span>
         <nav class="footer-legal-links" aria-label="Legal links"><a href="privacy-policy.html">Privacy Policy</a><a href="terms-and-conditions.html">Terms &amp; Conditions</a></nav>
       </div>
     </div>
